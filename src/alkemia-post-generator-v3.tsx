@@ -15,6 +15,9 @@ const PostGenerator = () => {
   const [apiUrl, setApiUrl] = useState(
   localStorage.getItem('apiUrl') || 'https://alkemia-api.vercel.app/api/generate-posts'
 );
+  const [discordInstructions, setDiscordInstructions] = useState('');
+  const [instagramInstructions, setInstagramInstructions] = useState('');
+  const [tiktokInstructions, setTiktokInstructions] = useState('');
   const [showApiConfig, setShowApiConfig] = useState(false);
   
   // Agent/Guide de personnalisation
@@ -64,15 +67,15 @@ Sois créatif et montre que tu connais vraiment le personnage !`);
     
     try {
       const response = await fetch(apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          characterName: figurineName,
-          provider: 'openai',
-          systemPrompt: agent,
-          userPrompt: `Personnage: "${figurineName}"
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({
+    characterName: figurineName,
+    provider: 'openai',
+    systemPrompt: agent,
+    userPrompt: `Personnage: "${figurineName}"
 
 Génère une réponse JSON avec:
 1. Le nom correctement formaté du personnage et son univers
@@ -90,8 +93,9 @@ Format OBLIGATOIRE:
 }
 
 IMPORTANT: Réponds UNIQUEMENT avec le JSON, rien d'autre.`
-        })
-      });
+  })
+});
+
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -207,6 +211,32 @@ ${message}
                 onKeyPress={handleKeyPress}
                 className="w-full px-5 py-4 rounded-xl bg-black/30 text-white placeholder-gray-400 border border-white/20 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent text-lg"
               />
+              {/* Consignes spécifiques */}
+<div className="flex flex-col gap-3 mt-4">
+  <input
+    type="text"
+    placeholder="Consignes Discord (optionnel)"
+    value={discordInstructions}
+    onChange={(e) => setDiscordInstructions(e.target.value)}
+    className="w-full px-5 py-3 rounded-xl bg-black/30 text-white placeholder-gray-400 border border-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent text-sm"
+  />
+
+  <input
+    type="text"
+    placeholder="Consignes Instagram (optionnel)"
+    value={instagramInstructions}
+    onChange={(e) => setInstagramInstructions(e.target.value)}
+    className="w-full px-5 py-3 rounded-xl bg-black/30 text-white placeholder-gray-400 border border-white/20 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:border-transparent text-sm"
+  />
+
+  <input
+    type="text"
+    placeholder="Consignes TikTok (optionnel)"
+    value={tiktokInstructions}
+    onChange={(e) => setTiktokInstructions(e.target.value)}
+    className="w-full px-5 py-3 rounded-xl bg-black/30 text-white placeholder-gray-400 border border-white/20 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent text-sm"
+  />
+</div>
             </div>
             <button
               onClick={generatePosts}
