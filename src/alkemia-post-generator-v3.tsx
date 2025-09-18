@@ -6,11 +6,8 @@ export default function PostGenerator() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<any>(null);
 
-  // ✅ Utilise directement ton backend déployé
-  const [apiUrl] = useState(
-    localStorage.getItem("apiUrl") ||
-      "https://alkemia-api.vercel.app/api/generate-posts"
-  );
+  // ✅ URL de ton backend API
+  const apiUrl = "https://alkemia-api.vercel.app/api/generate-posts";
 
   const generatePosts = async () => {
     if (!characterName.trim()) {
@@ -31,13 +28,15 @@ export default function PostGenerator() {
         body: JSON.stringify({ characterName }),
       });
 
-      if (!response.ok) {
-        throw new Error("Erreur API");
-      }
-
       const data = await response.json();
+      console.log("Réponse API:", data); // 🔍 Debug
       setResult(data);
+
+      if (!response.ok) {
+        throw new Error(data.error || "Erreur API");
+      }
     } catch (err: any) {
+      console.error(err);
       setError(err.message || "Une erreur est survenue.");
     } finally {
       setLoading(false);
@@ -46,7 +45,9 @@ export default function PostGenerator() {
 
   return (
     <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
-      <h1>Alkemia Post Generator</h1>
+      <h1 style={{ fontSize: "24px", marginBottom: "20px" }}>
+        Alkemia Post Generator
+      </h1>
 
       <input
         type="text"
@@ -70,19 +71,31 @@ export default function PostGenerator() {
         {loading ? "Génération..." : "Générer"}
       </button>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p style={{ color: "red", marginTop: "20px" }}>{error}</p>}
 
-      {result && (
+      {result && !result.error && (
         <div style={{ marginTop: "20px", textAlign: "left" }}>
           <h2>Contexte</h2>
           <p>{result.context}</p>
 
           <h2>Messages</h2>
           <p>
-            <strong>Discord:</strong> {result.messages.discord}
+            <strong>Discord:</strong> {result.messages?.discord}
           </p>
           <p>
-            <strong>Instagram:</strong> {result.messages.instagram}
+            <strong>Instagram:</strong> {result.messages?.instagram}
           </p>
           <p>
-            <
+            <strong>TikTok:</strong> {result.messages?.tiktok}
+          </p>
+        </div>
+      )}
+
+      {result?.error && (
+        <p style={{ color: "red" }}>
+          Erreur API : {result.details || result.error}
+        </p>
+      )}
+    </div>
+  );
+}
