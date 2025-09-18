@@ -2,11 +2,12 @@ import React, { useState } from "react";
 
 export default function PostGenerator() {
   const [characterName, setCharacterName] = useState("");
+  const [instructions, setInstructions] = useState(""); // ✅ champ pour les consignes
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<any>(null);
 
-  // ✅ URL de ton backend API
+  // ✅ URL fixe de ton backend API
   const apiUrl = "https://alkemia-api.vercel.app/api/generate-posts";
 
   const generatePosts = async () => {
@@ -20,16 +21,21 @@ export default function PostGenerator() {
     setResult(null);
 
     try {
+      const payload: any = { characterName };
+      if (instructions.trim()) {
+        payload.instructions = instructions; // ✅ ajoute les consignes si présentes
+      }
+
       const response = await fetch(apiUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ characterName }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
-      console.log("Réponse API:", data); // 🔍 Debug
+      console.log("Réponse API:", data); // 🔍 debug
       setResult(data);
 
       if (!response.ok) {
@@ -49,12 +55,28 @@ export default function PostGenerator() {
         Alkemia Post Generator
       </h1>
 
+      {/* Champ personnage */}
       <input
         type="text"
         placeholder="Nom du personnage"
         value={characterName}
         onChange={(e) => setCharacterName(e.target.value)}
         style={{ padding: "10px", width: "300px", marginRight: "10px" }}
+      />
+
+      {/* Champ consignes */}
+      <input
+        type="text"
+        placeholder="Consignes supplémentaires (optionnel)"
+        value={instructions}
+        onChange={(e) => setInstructions(e.target.value)}
+        style={{
+          padding: "10px",
+          width: "400px",
+          marginTop: "10px",
+          marginBottom: "10px",
+          display: "block",
+        }}
       />
 
       <button
