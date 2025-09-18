@@ -2,12 +2,12 @@ import React, { useState } from "react";
 
 export default function PostGenerator() {
   const [characterName, setCharacterName] = useState("");
-  const [instructions, setInstructions] = useState(""); // ✅ champ pour les consignes
+  const [instructions, setInstructions] = useState(""); // tes consignes
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<any>(null);
 
-  // ✅ URL fixe de ton backend API
+  // ✅ Forcer l’URL de ton backend (au lieu de configurer à la main)
   const apiUrl = "https://alkemia-api.vercel.app/api/generate-posts";
 
   const generatePosts = async () => {
@@ -23,19 +23,17 @@ export default function PostGenerator() {
     try {
       const payload: any = { characterName };
       if (instructions.trim()) {
-        payload.instructions = instructions; // ✅ ajoute les consignes si présentes
+        payload.instructions = instructions;
       }
 
       const response = await fetch(apiUrl, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
       const data = await response.json();
-      console.log("Réponse API:", data); // 🔍 debug
+      console.log("Réponse API:", data); // debug
       setResult(data);
 
       if (!response.ok) {
@@ -100,16 +98,18 @@ export default function PostGenerator() {
           <h2>Contexte</h2>
           <p>{result.context}</p>
 
-          <h2>Messages</h2>
-          <p>
-            <strong>Discord:</strong> {result.messages?.discord}
-          </p>
-          <p>
-            <strong>Instagram:</strong> {result.messages?.instagram}
-          </p>
-          <p>
-            <strong>TikTok:</strong> {result.messages?.tiktok}
-          </p>
+          <h2>Messages générés</h2>
+          <ul>
+            <li>
+              <strong>Discord:</strong> {result.messages?.discord}
+            </li>
+            <li>
+              <strong>Instagram:</strong> {result.messages?.instagram}
+            </li>
+            <li>
+              <strong>TikTok:</strong> {result.messages?.tiktok}
+            </li>
+          </ul>
         </div>
       )}
 
