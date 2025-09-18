@@ -10,7 +10,7 @@ const PostGenerator = () => {
     formattedName: ''
   });
   const [isGenerating, setIsGenerating] = useState(false);
-  const [copiedPlatform, setCopiedPlatform] = useState('');
+  const [copiedPlatform, setCopiedPlatform] = useState(''); 
   const [error, setError] = useState('');
   const [apiUrl, setApiUrl] = useState(
   localStorage.getItem('apiUrl') || 'https://alkemia-api.vercel.app/api/generate-posts'
