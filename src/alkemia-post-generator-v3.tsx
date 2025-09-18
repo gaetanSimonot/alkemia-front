@@ -1,68 +1,81 @@
 import React, { useState } from "react";
 
-export default function PostGenerator() {
-  const [characterName, setCharacterName] = useState("");
-  const [instructions, setInstructions] = useState(""); // tes consignes
-  const [loading, setLoading] = useState(false);
+export default function AlkemiaPostGenerator() {
+  const [figurineName, setFigurineName] = useState("");
+  const [instructions, setInstructions] = useState("");
+  const [characterContext, setCharacterContext] = useState("");
+  const [isSearching, setIsSearching] = useState(false);
+  const [generatedPosts, setGeneratedPosts] = useState<any>(null);
   const [error, setError] = useState("");
-  const [result, setResult] = useState<any>(null);
 
-  // ✅ Forcer l’URL de ton backend (au lieu de configurer à la main)
-  const apiUrl = "https://alkemia-api.vercel.app/api/generate-posts";
-
-  const generatePosts = async () => {
-    if (!characterName.trim()) {
-      setError("Merci de saisir un nom de personnage !");
-      return;
-    }
-
+  // ✅ Fonction qui interroge ton backend sur Vercel
+  const searchCharacterInfo = async (characterName: string) => {
+    setIsSearching(true);
     setError("");
-    setLoading(true);
-    setResult(null);
 
     try {
-      const payload: any = { characterName };
-      if (instructions.trim()) {
-        payload.instructions = instructions;
-      }
-
-      const response = await fetch(apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const response = await fetch(
+        "https://alkemia-api.vercel.app/api/generate-posts",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ characterName, instructions }),
+        }
+      );
 
       const data = await response.json();
-      console.log("Réponse API:", data); // debug
-      setResult(data);
+      console.log("Réponse API:", data);
 
-      if (!response.ok) {
-        throw new Error(data.error || "Erreur API");
+      if (data.error) {
+        throw new Error(data.details || data.error);
       }
+
+      setCharacterContext(data.context || "");
+      setIsSearching(false);
+      return data;
     } catch (err: any) {
-      console.error(err);
-      setError(err.message || "Une erreur est survenue.");
-    } finally {
-      setLoading(false);
+      console.error("Erreur API:", err);
+      setError(err.message || "Impossible de contacter l’API.");
+      setIsSearching(false);
+      return {
+        context: "Erreur lors de la récupération depuis l'API",
+        messages: {
+          discord: "❌ Impossible de générer le message.",
+          instagram: "❌ Impossible de générer le message.",
+          tiktok: "❌ Impossible de générer le message.",
+        },
+      };
     }
+  };
+
+  // ✅ Génère les posts en appelant l’API
+  const generateAllPosts = async () => {
+    if (!figurineName.trim()) return;
+    const characterData = await searchCharacterInfo(figurineName);
+    setGeneratedPosts(characterData.messages);
   };
 
   return (
     <div style={{ padding: "20px", fontFamily: "sans-serif" }}>
-      <h1 style={{ fontSize: "24px", marginBottom: "20px" }}>
-        Alkemia Post Generator
+      <h1 style={{ fontSize: "28px", marginBottom: "20px" }}>
+        🧙‍♂️ Alkemia Post Generator
       </h1>
 
-      {/* Champ personnage */}
+      {/* Nom de la figurine */}
       <input
         type="text"
-        placeholder="Nom du personnage"
-        value={characterName}
-        onChange={(e) => setCharacterName(e.target.value)}
-        style={{ padding: "10px", width: "300px", marginRight: "10px" }}
+        placeholder="Nom du personnage / figurine"
+        value={figurineName}
+        onChange={(e) => setFigurineName(e.target.value)}
+        style={{
+          padding: "10px",
+          width: "300px",
+          marginRight: "10px",
+          marginBottom: "10px",
+        }}
       />
 
-      {/* Champ consignes */}
+      {/* Consignes personnalisées */}
       <input
         type="text"
         placeholder="Consignes supplémentaires (optionnel)"
@@ -71,52 +84,76 @@ export default function PostGenerator() {
         style={{
           padding: "10px",
           width: "400px",
-          marginTop: "10px",
           marginBottom: "10px",
           display: "block",
         }}
       />
 
+      {/* Bouton de génération */}
       <button
-        onClick={generatePosts}
-        disabled={loading}
+        onClick={generateAllPosts}
+        disabled={isSearching}
         style={{
           padding: "10px 20px",
           backgroundColor: "#4f46e5",
           color: "white",
           border: "none",
           cursor: "pointer",
+          marginBottom: "20px",
         }}
       >
-        {loading ? "Génération..." : "Générer"}
+        {isSearching ? "Analyse en cours..." : "Analyser & Générer"}
       </button>
 
-      {error && <p style={{ color: "red", marginTop: "20px" }}>{error}</p>}
+      {/* Gestion des erreurs */}
+      {error && <p style={{ color: "red" }}>⚠️ {error}</p>}
 
-      {result && !result.error && (
-        <div style={{ marginTop: "20px", textAlign: "left" }}>
-          <h2>Contexte</h2>
-          <p>{result.context}</p>
-
-          <h2>Messages générés</h2>
-          <ul>
-            <li>
-              <strong>Discord:</strong> {result.messages?.discord}
-            </li>
-            <li>
-              <strong>Instagram:</strong> {result.messages?.instagram}
-            </li>
-            <li>
-              <strong>TikTok:</strong> {result.messages?.tiktok}
-            </li>
-          </ul>
+      {/* Contexte du personnage */}
+      {characterContext && (
+        <div style={{ marginTop: "20px" }}>
+          <h2>📖 Contexte</h2>
+          <p>{characterContext}</p>
         </div>
       )}
 
-      {result?.error && (
-        <p style={{ color: "red" }}>
-          Erreur API : {result.details || result.error}
-        </p>
+      {/* Résultats générés */}
+      {generatedPosts && (
+        <div style={{ marginTop: "20px" }}>
+          <h2>📣 Messages générés</h2>
+          <div
+            style={{
+              marginTop: "10px",
+              padding: "10px",
+              border: "1px solid #ccc",
+              borderRadius: "6px",
+            }}
+          >
+            <h3>💬 Discord</h3>
+            <p>{generatedPosts.discord}</p>
+          </div>
+          <div
+            style={{
+              marginTop: "10px",
+              padding: "10px",
+              border: "1px solid #ccc",
+              borderRadius: "6px",
+            }}
+          >
+            <h3>📸 Instagram</h3>
+            <p>{generatedPosts.instagram}</p>
+          </div>
+          <div
+            style={{
+              marginTop: "10px",
+              padding: "10px",
+              border: "1px solid #ccc",
+              borderRadius: "6px",
+            }}
+          >
+            <h3>🎵 TikTok</h3>
+            <p>{generatedPosts.tiktok}</p>
+          </div>
+        </div>
       )}
     </div>
   );
